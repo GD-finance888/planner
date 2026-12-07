@@ -1,0 +1,34 @@
+# Локальные данные планировщика
+данные/
+Данные/
+ДАННЫЕ/
+
+# Переменные окружения и файлы учётных данных
+.env
+.env.*
+*.env
+credentials.json
+secrets.json
+keys.json
+api-key.json
+api_keys.json
+service-account*.json
+serviceAccountKey.json
+.netrc
+.ssh/
+
+# Закрытые ключи и контейнеры для ключей
+*.[kK][eE][yY]
+*.[pP][eE][mM]
+*.[pP]8
+*.[pP]12
+*.[pP][fF][xX]
+*.[pP][pP][kK]
+*.[jJ][kK][sS]
+*.[kK][eE][yY][sS][tT][oO][rR][eE]
+id_rsa
+id_dsa
+id_ecdsa
+id_ecdsa_sk
+id_ed25519
+id_ed25519_sk
