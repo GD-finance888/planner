@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Планировщик</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+</head>
+<body>
+  <main id="planner">
+    <header class="planner-header">
+      <h1>Планировщик</h1>
+      <div class="planner-actions">
+        <nav class="views" aria-label="Вид календаря">
+          <button type="button" data-view="day">День</button>
+          <button type="button" data-view="week">Неделя</button>
+          <button type="button" data-view="month" aria-pressed="true">Месяц</button>
+        </nav>
+        <button type="button" class="primary" id="add-entry">Добавить</button>
+      </div>
+    </header>
+
+    <p class="storage-error" id="storage-error" role="alert" hidden></p>
+    <section class="calendar" aria-labelledby="period">
+      <header class="calendar-header">
+        <h2 id="period" tabindex="-1" aria-live="polite"></h2>
+        <nav class="navigation" aria-label="Переход по датам">
+          <button type="button" id="previous">Назад</button>
+          <button type="button" id="today">Сегодня</button>
+          <button type="button" id="next">Вперёд</button>
+        </nav>
+      </header>
+      <div id="calendar-content"></div>
+    </section>
+
+    <section class="calendar overdue-panel" aria-labelledby="overdue-heading">
+      <h2 id="overdue-heading">Просрочено</h2>
+      <div id="overdue-content"></div>
+    </section>
+
+    <dialog id="entry-dialog" aria-labelledby="entry-form-title">
+      <h2 id="entry-form-title">Новая запись</h2>
+      <form id="entry-form" novalidate>
+        <p class="form-hint">Тип, наименование и дата обязательны.</p>
+        <div class="form-field">
+          <label for="entry-type">Тип</label>
+          <select id="entry-type" name="type" required aria-describedby="error-type" autofocus>
+            <option value="">Выбрать тип</option>
+            <option value="task">Задача</option>
+            <option value="meeting">Встреча</option>
+            <option value="payment">Платёж</option>
+            <option value="report">Срок обязательного отчёта</option>
+          </select>
+          <p class="field-error" id="error-type" hidden></p>
+        </div>
+        <div class="form-field">
+          <label for="entry-name">Наименование</label>
+          <input id="entry-name" name="name" required aria-describedby="error-name">
+          <p class="field-error" id="error-name" hidden></p>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label for="entry-date">Дата</label>
+            <input type="date" id="entry-date" name="date" required aria-describedby="error-date">
+            <p class="field-error" id="error-date" hidden></p>
+          </div>
+          <div class="form-field">
+            <label for="entry-time">Время</label>
+            <input type="time" id="entry-time" name="time" aria-describedby="error-time">
+            <p class="field-error" id="error-time" hidden></p>
+          </div>
+        </div>
+        <div class="form-field" id="fields-scope" hidden>
+          <label for="entry-scope">Сфера (обязательно)</label>
+          <select id="entry-scope" name="scope" aria-describedby="error-scope">
+            <option value="">Выбрать сферу</option>
+            <option value="personal">Личное</option>
+            <option value="work">Рабочее</option>
+          </select>
+          <p class="field-error" id="error-scope" hidden></p>
+        </div>
+        <div class="form-row" id="fields-payment" hidden>
+          <div class="form-field">
+            <label for="entry-amount">Сумма</label>
+            <input id="entry-amount" name="amount" inputmode="decimal" aria-describedby="error-amount">
+            <p class="field-error" id="error-amount" hidden></p>
+          </div>
+          <div class="form-field" id="field-currency" hidden>
+            <label for="entry-currency">Валюта</label>
+            <input id="entry-currency" name="currency">
+          </div>
+        </div>
+        <p class="field-error" id="error-save" role="alert" hidden></p>
+        <div class="dialog-actions">
+          <button type="button" id="cancel-entry">Отмена</button>
+          <button type="submit" class="primary">Сохранить</button>
+        </div>
+      </form>
+    </dialog>
+
+    <dialog id="details-dialog" aria-labelledby="details-title">
+      <h2 id="details-title">Детали записи</h2>
+      <dl id="entry-details"></dl>
+      <p class="field-error" id="error-status" role="alert" hidden></p>
+      <form method="dialog" class="dialog-actions">
+        <button type="submit" autofocus>Закрыть</button>
+        <button type="button" id="edit-entry">Редактировать</button>
+        <button type="button" class="primary" id="toggle-completed"></button>
+      </form>
+    </dialog>
+  </main>
+</body>
+</html>

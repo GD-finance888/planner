@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Уточнения к планировщику</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f3f7f4; color: #182c25; font: 1rem/1.55 system-ui, sans-serif; }
+    main { max-width: 740px; margin: auto; padding: 40px 16px 64px; }
+    h1 { margin: 0 0 12px; font-size: clamp(1.8rem, 5vw, 2.7rem); line-height: 1.12; }
+    header p { margin: 8px 0; color: #425950; }
+    form { margin-top: 30px; }
+    section { padding: 20px; margin-bottom: 16px; border: 1px solid #bdcec5; border-radius: 14px; background: white; }
+    fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+    legend { padding: 0; margin-bottom: 10px; font-size: 1.1rem; font-weight: 700; }
+    .choice { display: flex; align-items: baseline; gap: 9px; padding: 5px 0; cursor: pointer; }
+    input { flex: none; margin: 0; accent-color: #176348; }
+    .recommendation { display: inline-block; margin-left: 6px; padding: 0 7px; border-radius: 12px; background: #e3f4ea; color: #175339; font-size: .84rem; }
+    .comment { display: block; margin-top: 12px; }
+    textarea { display: block; width: 100%; margin-top: 5px; padding: 8px 10px; border: 1px solid #82988c; border-radius: 8px; color: inherit; background: white; font: inherit; resize: vertical; }
+    button { padding: 10px 16px; border: 0; border-radius: 9px; background: #176348; color: white; font: inherit; font-weight: 700; cursor: pointer; }
+    :focus-visible { outline: 3px solid #397ab0; outline-offset: 3px; }
+    #status, #storage-status { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Уточнения к планировщику</h1>
+      <p>Выбери один вариант для каждого вопроса. Комментарии можно оставить пустыми. Если нужен свой вариант, выбери «Свой вариант» и опиши его.</p>
+      <p id="storage-status" role="status">Черновик сохраняется в этом браузере.</p>
+    </header>
+    <noscript>Включи JavaScript, чтобы заполнить и скопировать анкету.</noscript>
+    <form id="questionnaire" hidden>
+      <div id="questions"></div>
+      <button type="submit">Я ответил на всё</button>
+      <p id="status" role="status"></p>
+      <div id="result" hidden>
+        <label for="answers">Ответы одним текстом</label>
+        <textarea id="answers" rows="10" readonly></textarea>
+      </div>
+    </form>
+  </main>
+  <script>
+    const questions = [
+      {
+        id: 'editing',
+        title: 'Какие поля можно менять после сохранения записи?',
+        options: [
+          ['all', 'Все поля, включая тип записи.'],
+          ['same-type', 'Все поля, кроме типа. Например, можно перенести встречу и исправить её название.', true]
+        ]
+      },
+      {
+        id: 'overdue',
+        title: 'Где показывать просроченную запись при просмотре её исходной даты?',
+        options: [
+          ['calendar-and-list', 'На её дате с пометкой «Просрочено» и в отдельном списке просрочки.', true],
+          ['list-only', 'Только в отдельном списке просрочки, даже при просмотре её даты.']
+        ]
+      },
+      {
+        id: 'busy-day',
+        title: 'Как показывать загруженный день в сетке на 30 дней?',
+        options: [
+          ['preview', 'Показать первые три записи и ссылку «Ещё N», которая открывает этот день.', true],
+          ['all', 'Показать все записи прямо в сетке, увеличивая высоту строки календаря.']
+        ]
+      },
+      {
+        id: 'currency',
+        title: 'Нужно ли указывать валюту, если у платежа есть сумма?',
+        options: [
+          ['optional', 'Разрешить указать валюту для каждого платежа, оставив это поле необязательным.', true],
+          ['one-currency', 'Использовать одну валюту для всех платежей. Укажи её в комментарии.'],
+          ['amount-only', 'Хранить только число, без поля валюты.']
+        ]
+      },
+      {
+        id: 'completion',
+        title: 'Как защититься от случайной отметки о выполнении?',
+        options: [
+          ['undo', 'Сразу отметить запись выполненной и на несколько секунд показать кнопку «Отменить».', true],
+          ['confirm', 'Запрашивать подтверждение перед каждой отметкой о выполнении.'],
+          ['immediate', 'Отмечать выполненной сразу, одним нажатием.']
+        ]
+      }
+    ];
+
+    const form = document.getElementById('questionnaire');
+    const questionList = document.getElementById('questions');
+    const storageStatus = document.getElementById('storage-status');
+    const copyStatus = document.getElementById('status');
+    const result = document.getElementById('result');
+    const answers = document.getElementById('answers');
+    const draftKey = 'dina-planner-clarifications-v1';
+
+    let draft = {};
+    try {
+      draft = JSON.parse(localStorage.getItem(draftKey) ?? '{}') ?? {};
+    } catch {
+      storageStatus.textContent = 'Не удалось восстановить черновик.';
+    }
+
+    const fields = questions.map(({ id, title, options }, index) => {
+      const section = questionList.appendChild(document.createElement('section'));
+      const group = section.appendChild(document.createElement('fieldset'));
+      const legend = group.appendChild(document.createElement('legend'));
+      legend.textContent = `${index + 1}. ${title}`;
+
+      const choices = [...options, ['other', 'Свой вариант']].map(([value, label, recommended]) => {
+        const row = group.appendChild(document.createElement('label'));
+        row.className = 'choice';
+        const radio = row.appendChild(document.createElement('input'));
+        radio.type = 'radio';
+        radio.name = id;
+        radio.value = value;
+        radio.checked = draft[id]?.choice === value;
+        radio.required = true;
+        const text = row.appendChild(document.createElement('span'));
+        text.textContent = label;
+        if (recommended) {
+          const badge = text.appendChild(document.createElement('strong'));
+          badge.className = 'recommendation';
+          badge.textContent = 'советую';
+        }
+        return { radio, label };
+      });
+
+      const commentLabel = group.appendChild(document.createElement('label'));
+      commentLabel.className = 'comment';
+      commentLabel.textContent = 'Комментарий';
+      const comment = commentLabel.appendChild(document.createElement('textarea'));
+      comment.rows = 2;
+      comment.value = draft[id]?.comment ?? '';
+      comment.required = form.elements[id].value === 'other';
+      return { id, title, choices, comment };
+    });
+
+    form.addEventListener('input', () => {
+      result.hidden = true;
+      copyStatus.textContent = '';
+      draft = Object.fromEntries(fields.map(({ id, comment }) => {
+        const choice = form.elements[id].value;
+        comment.required = choice === 'other';
+        return [id, { choice, comment: comment.value }];
+      }));
+      try {
+        localStorage.setItem(draftKey, JSON.stringify(draft));
+        storageStatus.textContent = 'Черновик сохранён в этом браузере.';
+      } catch {
+        storageStatus.textContent = 'Браузер не сохранил черновик. Скопируй ответы перед закрытием страницы.';
+      }
+    });
+
+    form.addEventListener('submit', async (event) => {
+      event.preventDefault();
+      const responses = fields.map(({ title, choices, comment }, index) => {
+        const selected = choices.find(({ radio }) => radio.checked);
+        const lines = [`${index + 1}. ${title}`, `Ответ: ${selected.label}`];
+        if (comment.value.trim()) lines.push(`Комментарий: ${comment.value.trim()}`);
+        return lines.join('\n');
+      });
+      answers.value = ['Уточнения к планировщику', ...responses].join('\n\n');
+      result.hidden = false;
+
+      try {
+        await navigator.clipboard.writeText(answers.value);
+        copyStatus.textContent = 'Ответы скопированы.';
+        return;
+      } catch {
+        answers.focus();
+        answers.select();
+      }
+
+      try {
+        if (document.execCommand('copy')) {
+          copyStatus.textContent = 'Ответы скопированы.';
+          return;
+        }
+      } catch {
+        // The selected text is available for manual copying.
+      }
+      copyStatus.textContent = 'Ответы выделены. Нажми Ctrl+C, чтобы их скопировать.';
+    });
+
+    form.hidden = false;
+  </script>
+</body>
+</html>

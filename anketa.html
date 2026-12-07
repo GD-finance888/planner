@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Анкета · Планировщик</title>
+<style>
+:root{color-scheme:dark;--ink:#e3edf6;--muted:#a8bac7;--line:#24434f;--card:#102630;--accent:#19f073;font:clamp(16px,1.5vw,18px)/1.55 system-ui,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#080f14;color:var(--ink)}
+main{min-height:100svh;max-width:1260px;margin:auto;padding:clamp(22px,5vw,66px);border-inline:1px solid #1b3840;background:radial-gradient(ellipse at 87% 0,#0d3932a0,transparent 45%),linear-gradient(#2a5a5718 1px,transparent 1px),linear-gradient(90deg,#2a5a5718 1px,transparent 1px),#0d1f26;background-size:auto,48px 48px,48px 48px,auto}
+.eyebrow,.counter{font-size:.79rem;font-weight:750;letter-spacing:.11em;text-transform:uppercase}
+.eyebrow{color:var(--accent);margin:0 0 10px}
+h1{font-size:clamp(32px,5vw,58px);letter-spacing:-.04em;line-height:1.1;margin:0 0 22px}h1 span{border-bottom:3px solid var(--accent)}
+details{margin:0 0 22px;color:var(--muted);max-width:760px}summary{cursor:pointer;font-weight:650;color:var(--ink)}details p{margin:10px 0}
+.layout{display:grid;grid-template-columns:minmax(0,1.34fr) minmax(0,1fr);gap:24px;align-items:start}
+.card,.guide li{border:1px solid var(--line);background:var(--card);border-radius:22px}
+.card{padding:clamp(16px,3vw,27px);box-shadow:0 0 34px #12ee7520}
+.counter{color:var(--muted);margin:0 0 12px;display:flex;justify-content:space-between;gap:8px}
+fieldset{min-inline-size:0;border:0;margin:0;padding:0}legend{font-size:1.22rem;line-height:1.3;font-weight:750;padding:0;margin:0 0 14px}
+.choice{display:flex;gap:9px;align-items:baseline;border:1px solid #2b4553;border-radius:10px;padding:9px 11px;margin:7px 0;cursor:pointer}
+.choice:hover,.choice:has(input:checked){border-color:var(--accent);background:#0c3732}
+input{accent-color:var(--accent);flex:none;margin:0}
+strong{display:inline-block;margin-left:8px;border:1px solid #30a662;background:#09432e;color:#71ffa0;border-radius:99px;padding:1px 9px;font-size:.7rem;letter-spacing:.04em;text-transform:uppercase}
+.why,.note{font-size:.88rem;color:var(--muted);margin:11px 0}
+textarea{display:block;width:100%;padding:10px;border:1px dashed #51707c;border-radius:10px;background:#0c202a;color:var(--ink);font:inherit;margin-top:5px;resize:vertical}
+.formnav{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+button{background:#173744;border:1px solid #52717e;color:var(--ink);border-radius:11px;padding:8px 13px;font:inherit;font-weight:690;cursor:pointer}button:disabled{opacity:.48;cursor:default}button[type=submit]{border-color:#33a361}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.guide{list-style:none;margin:0;display:grid;gap:10px;padding:0}.guide li{display:flex;align-items:center;gap:12px;padding:12px 15px}
+.guide b{display:grid;flex:none;place-items:center;border-radius:9px;width:33px;height:33px;background:var(--accent);color:#04210f;font-size:.9rem}
+#status{margin:10px 0 0;color:#c1d4dc;font-size:.9rem;min-height:1.5em}
+[hidden]{display:none!important}
+@media(max-width:720px){.layout{grid-template-columns:1fr;gap:16px}}
+</style></head><body><main>
+<p class="eyebrow">Вайбкодинг · Урок 2.5 · Промпт 1</p><h1>Анкета <span>планировщика</span></h1>
+<details><summary>Как я понял задачу</summary><p>Один календарь для задач, встреч, платежей и сроков обязательных отчётов. Виды: день, неделя и ближайшие 30 дней. В сетке у типов разные подписи. Для встреч и платежей различаем личное и рабочее.</p><p>Наименование и дата обязательны. Время необязательно, у платежа необязательна и сумма. Время встречи можно вписать позже в ту же запись. Выполненное не удаляем, просроченное показываем отдельно. Данные остаются в браузере.</p></details>
+<p>На уже согласованное отвечать не нужно. Выбери варианты ниже, при желании добавь комментарий. Не вводи реальные суммы, имена или данные клиентов.</p>
+<div class="layout"><div class="card"><p class="counter"><span id="counter"></span><span id="answered"></span></p>
+<form id="form"><button type="submit" id="done">Я ответил на всё</button></form>
+<p id="status" role="status" aria-live="polite"></p>
+<textarea id="out" aria-label="Текст всех ответов" rows="10" readonly hidden></textarea></div>
+<aside aria-label="Как отвечать"><ol class="guide">
+<li><b>1</b><span>Выбери вариант для каждого вопроса.</span></li>
+<li><b>2</b><span>Если нужно, допиши комментарий. Можно вернуться к предыдущему вопросу.</span></li>
+<li><b>3</b><span>Нажми «Я ответил на всё», чтобы скопировать ответы одним текстом.</span></li>
+<li><b>4</b><span>Вставь ответы в чат Жигуля. По ним уточним ТЗ.</span></li>
+</ol><p class="note">Черновик остаётся в этом браузере. Не вводи конфиденциальные данные.</p></aside></div>
+<noscript>Для анкеты нужно включить JavaScript в браузере.</noscript>
+</main><script>
+const questions = [["Какой вид открывать первым?",["День: сразу вижу, что у меня сегодня","Неделя: вижу загрузку по дням","30 дней: вижу ближайшие сроки"],2,"Твоя главная цель — быстро увидеть ближайшие сроки. Остальные виды останутся доступны."],["Что считать неделей?",["Календарная неделя: с понедельника по воскресенье","Ближайшие семь дней, начиная с выбранной даты"],0,"Так проще сверять рабочие недели. Скользящий обзор уже есть в виде «30 дней»."],["Куда ставить записи без времени в виде «День»?",["В отдельный блок «Без времени» над записями с часами","После всех записей с указанным временем"],0,"Так платёж или отчёт без времени не потеряется среди встреч."],["Что считать просроченным?",["Невыполненные задачи, платежи и отчёты после срока; прошедшие встречи не включать","Все четыре типа записей, включая прошедшие встречи"],0,"Прошедшая встреча не обязательно была пропущена. Просрочку лучше оставить для обязательств."],["Когда запись становится просроченной?",["После указанного времени, а если его нет — со следующего дня","Всегда со следующего дня, независимо от времени"],0,"Отчёт со сроком в 12:00 и отчёт без времени будут вести себя предсказуемо."],["Как оформить первую версию?",["Светлый фон, крупный текст и короткие цветные метки с подписями","Тёмный фон, крупный текст и контрастные метки с подписями"],0,"На светлом фоне проще быстро читать плотную сетку. Цвет не будет единственным отличием типов."]];
+const form = document.getElementById('form');
+const done = document.getElementById('done');
+const out = document.getElementById('out');
+const status = document.getElementById('status');
+const key = 'dina-planner-lesson25-anketa-v1';
+let saved = {};
+let storageOk = true;
+try { saved = JSON.parse(localStorage.getItem(key) || '{}') || {}; } catch(e) { storageOk = false; }
+const elem = (tag, text, parent) => {const n=document.createElement(tag);if(text)n.textContent=text;if(parent)parent.appendChild(n);return n;};
+const records = questions.map(([q,options,rec,why],i)=>{
+ const section=elem('fieldset','',form);
+ elem('legend',(i+1)+'. '+q,section);
+ const name='q'+i;
+ const radios=options.map((label,j)=>{
+   const row=elem('label','',section);row.className='choice';
+   const radio=elem('input','',row);radio.type='radio';radio.name=name;radio.value=String(j);radio.required=true;
+   radio.checked=saved[name]?.selected===String(j);
+   const txt=elem('span',label,row);
+   if(j===rec)elem('strong','советую',txt);
+   return radio;
+ });
+ elem('p',why,section).className='why';
+ const comment=elem('label','Комментарий (необязательно)',section);
+ const input=elem('textarea','',comment);input.rows=2;input.value=saved[name]?.comment||'';
+ return {name,q,radios,input,options,section};
+});
+
+form.appendChild(done);
+form.noValidate = true;
+const line = document.getElementById('counter');
+const prog = document.getElementById('answered');
+const bar = elem('div','',form); bar.className='formnav';
+const prev = elem('button','Назад',bar);prev.type='button';
+const next = elem('button','Далее',bar);next.type='button';
+bar.appendChild(done);
+let at = 0;
+function show(i,focus=false){
+ at=Math.min(Math.max(0,i),records.length-1);
+ records.forEach((r,j)=>{r.section.hidden=j!==at;});
+ line.textContent='Вопрос '+(at+1)+' из '+records.length;
+ prog.textContent='Ответов: '+records.filter(r=>r.radios.some(a=>a.checked)).length+' из '+records.length;
+ prev.disabled=at===0;
+ next.disabled=at===records.length-1;
+ if(focus){const title=records[at].section.querySelector('legend');title.tabIndex=-1;title.focus();}
+}
+prev.addEventListener('click',()=>show(at-1,true));
+next.addEventListener('click',()=>show(at+1,true));
+form.addEventListener('input',()=>show(at));
+show(initialIndex());
+function initialIndex(){const i=records.findIndex(r=>!r.radios.some(a=>a.checked));return i===-1?0:i;}
+
+function keep(){
+ const record=Object.fromEntries(records.map(r=>[r.name,{selected:r.radios.find(a=>a.checked)?.value||'',comment:r.input.value}]));
+ try{localStorage.setItem(key,JSON.stringify(record));storageOk=true;}catch(e){storageOk=false;}
+ status.textContent=storageOk?'Черновик сохранён в этом браузере.':'Браузер не разрешил сохранить черновик. Не закрывай страницу, пока не скопируешь ответы.';
+}
+if(!storageOk)status.textContent='Не удалось прочитать черновик. Если браузер не сохранит изменения, скопируй ответы перед закрытием страницы.';
+form.addEventListener('input',keep);
+form.addEventListener('submit',async e=>{
+ e.preventDefault();keep(); const missing=records.findIndex(r=>!r.radios.some(a=>a.checked)); if(missing!==-1){show(missing,true);status.textContent="Выбери ответ на этот вопрос, чтобы скопировать все ответы.";return;}
+ out.hidden=false;
+ out.value='Ответы на анкету — Планировщик, урок 2.5\n\n'+records.map((r,i)=>{
+  const found=r.radios.find(a=>a.checked);
+  return (i+1)+'. '+r.q+'\nОтвет: '+(found?r.options[Number(found.value)]:'не выбрано')+(r.input.value.trim()?'\nКомментарий: '+r.input.value.trim():'');
+ }).join('\n\n');
+ try{
+  if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(out.value);
+  else {out.focus();out.select();if(!document.execCommand('copy'))throw Error('Clipboard unavailable');}
+  status.textContent='Ответы скопированы. Их можно вставить в чат Жигуля.'+(storageOk?'':' Черновик в браузере не сохранён.');
+ }catch(e){out.focus();out.select();status.textContent='Ответы выделены. Нажми Ctrl+C, затем вставь их в чат.';}
+});
+</script></body></html>
